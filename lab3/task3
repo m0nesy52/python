@@ -1,0 +1,56 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import interpolate, optimize, integrate
+
+hours_raw = np.array(, dtype=float)
+temp_raw = np.array([16.5, 15.8, 15.4, 16.0, 18.2, 20.5, 22.8, 24.5, 25.1, 24.0, 21.8, 19.5, 17.8, 17.0])
+
+temp_func = interpolate.CubicSpline(hours_raw, temp_raw)
+hours_full = np.arange(0, 24, 1)
+temp_restored = temp_func(hours_full)
+
+print("Восстановленная температура по часам:")
+for h, t in zip(hours_full, temp_restored):
+    print(f"{h:02d}:00 -> {t:.2f} °C")
+
+res_min = optimize.minimize_scalar(temp_func, bounds=(0, 23), method="bounded")
+res_max = optimize.minimize_scalar(lambda x: -temp_func(x), bounds=(0, 23), method="bounded")
+
+t_min_time, t_min_val = res_min.x, res_min.fun
+t_max_time, t_max_val = res_max.x, -res_max.fun
+
+print(f"\nМинимальная температура: {t_min_val:.2f} °C в {int(t_min_time):02d}:{int((t_min_time%1)*60):02d}")
+print(f"Максимальная температура: {t_max_val:.2f} °C в {int(t_max_time):02d}:{int((t_max_time%1)*60):02d}")
+
+integral_val, _ = integrate.quad(temp_func, 0, 23)
+avg_temp = integral_val / 23.0
+print(f"Средняя температура за день: {avg_temp:.2f} °C")
+
+root_up = optimize.root_scalar(lambda x: temp_func(x) - 22.0, bracket=, method="brentq")
+root_down = optimize.root_scalar(lambda x: temp_func(x) - 22.0, bracket=, method="brentq")
+
+def format_time(h_float):
+    return f"{int(h_float):02d}:{int((h_float % 1) * 60):02d}"
+
+print(f"Температура превысила 22 °C в: {format_time(root_up.root)}")
+print(f"Температура опустилась ниже 22 °C в: {format_time(root_down.root)}")
+
+x_smooth = np.linspace(0, 23, 300)
+y_smooth = temp_func(x_smooth)
+
+plt.figure(figsize=(10, 5))
+plt.plot(x_smooth, y_smooth, label="Плавная кривая температуры", color="royalblue", linewidth=2)
+plt.scatter(hours_raw, temp_raw, color="black", zorder=5, label="Исходные данные")
+plt.scatter([t_min_time], [t_min_val], color="blue", s=90, zorder=6, label=f"Минимум ({t_min_val:.1f}°C)")
+plt.scatter([t_max_time], [t_max_val], color="red", s=90, zorder=6, label=f"Максимум ({t_max_val:.1f}°C)")
+plt.axhline(22.0, color="green", linestyle="--", linewidth=1.5, label="Норма (22 °C)")
+
+plt.title("Температура воздуха в теплице за сутки")
+plt.xlabel("Время суток (часы)")
+plt.ylabel("Температура (°C)")
+plt.xticks(range(0, 24, 2))
+plt.grid(True, alpha=0.3)
+plt.legend()
+plt.tight_layout()
+plt.savefig("lab3/sensor_plot.png", dpi=150)
+plt.show()
