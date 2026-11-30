@@ -1,20 +1,19 @@
-vvod1 = input("Введите первый набор чисел через пробел: ").split()
-set1 = set()
-for item in vvod1:
-    set1.add(float(item))
+s1 = input("Введите первых набор чисел: ").split()
+nums1 = set()
+for i in s1:
+    nums1.add(i)    
 
-vvod2 = input("Введите второй набор чисел через пробел: ").split()
-set2 = set()
-for item in vvod2:
-    set2.add(float(item))
+s2 = input("Введите второй набор чисел: ").split()
+nums2 = set()
+for i in s2:
+    nums2.add(i)    
 
-both = set1 & set2
-only_first = set1 - set2
-only_second = set2 - set1
-exclusive = set1 ^ set2
+both = nums1 & nums2
+nab1 = nums1 - nums2
+nab2 = nums2 - nums1
+ob = (nums1 | nums2) - both
 
-print("\n--- Результаты ---")
-print("1. Присутствуют в обоих одновременно:", list(both))
-print("2. Из первого, которых нет во втором:", list(only_first))
-print("   Из второго, которых нет в первом:", list(only_second))
-print("3. Из обоих наборов, за исключением общих:", list(exclusive))
+print(f"Числа, которые присутствуют в обоих наборах одновременно: {both}")
+print(f"Числа из первого набора, которые отсутствуют во втором: {nab1}")
+print(f"Числа из второго набора, которые отсутствуют в первом: {nab2}")
+print(f"Числа из обоих наборов, за исключением чисел, найденных в пункте 1: {ob}")

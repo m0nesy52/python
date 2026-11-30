@@ -1,25 +1,17 @@
-sum = float(input("Введите сумму покупки: "))
-age = int(input("Введите возраст покупателя: "))
-is_birthday = input("Сегодня день рождения? (да/нет): ").lower().strip() == "да"
-is_vip = input("Клиент является VIP? (да/нет): ").lower().strip() == "да"
-standard_discount = 0
-vip_discount = 0
-if sum > 1000:
-    standard_discount += 10
+price = int(input("Введите сумму покупки: "))
+age = int(input("Введите Ваш возраст: "))
+is_birthday = input("Сегодня Ваш день рождения(да/нет): ")
+is_vip = input("Вы VIP-клиент(да/нет): ")
+disc = 0
+if price > 1000:
+    disc += 10
 if age >= 63:
-    standard_discount += 5
-if is_birthday:
-    standard_discount += 5
-if is_vip:
-    vip_discount = 15
-if vip_discount > standard_discount:
-    final_discount_percent = vip_discount
-else:
-    final_discount_percent = standard_discount
-if final_discount_percent > 25:
-    final_discount_percent = 25
-discount = sum * (final_discount_percent / 100)
-total = sum - discount
-print("Размер скидки:", final_discount_percent, "%")
-print("Сумма скидки:", round(discount, 2), "руб.")
-print("Итого к оплате:", round(total, 2), "руб.")
+    disc += 5
+if is_birthday == "да":
+    disc += 5
+if is_vip == "да":
+    disc +=15
+if (disc > 25):
+    disc = 25
+print(f"Ваша скидка: {disc}%")
+
